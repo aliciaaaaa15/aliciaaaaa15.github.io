@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { type ComponentType } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -23,13 +23,6 @@ type LinkItem = {
   label: string;
   value: string;
   href: string;
-  icon: ComponentType<{ className?: string }>;
-};
-
-type ActionItem = {
-  label: string;
-  value: string;
-  action: () => void;
   icon: ComponentType<{ className?: string }>;
 };
 
@@ -150,56 +143,13 @@ function GradientBlob({ className }: { className: string }) {
   );
 }
 
-function copyTextFallback(text: string) {
-  const textArea = document.createElement("textarea");
-  textArea.value = text;
-  textArea.setAttribute("readonly", "");
-  textArea.style.position = "fixed";
-  textArea.style.opacity = "0";
-  textArea.style.pointerEvents = "none";
-  document.body.appendChild(textArea);
-  textArea.focus();
-  textArea.select();
-
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  }
-
-  document.body.removeChild(textArea);
-  return copied;
-}
-
 export default function AliciaPortfolio() {
-  const [emailStatus, setEmailStatus] = useState<"idle" | "success" | "error">("idle");
-
-  const handleCopyEmail = async () => {
-    const email = "aliciamedinasillero@gmail.com";
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(email);
-        setEmailStatus("success");
-      } else {
-        const copied = copyTextFallback(email);
-        setEmailStatus(copied ? "success" : "error");
-      }
-    } catch {
-      const copied = copyTextFallback(email);
-      setEmailStatus(copied ? "success" : "error");
-    }
-
-    window.setTimeout(() => setEmailStatus("idle"), 2200);
-  };
-
-  const contactItems: (LinkItem | ActionItem)[] = [
+  const contactItems: LinkItem[] = [
     {
       icon: Mail,
       label: "Email",
       value: "aliciamedinasillero@gmail.com",
-      action: handleCopyEmail,
+      href: "mailto:aliciamedinasillero@gmail.com",
     },
     {
       icon: Linkedin,
@@ -223,23 +173,6 @@ export default function AliciaPortfolio() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#f9fffe_0%,#fff8fb_32%,#ffffff_58%,#f7fbff_100%)] text-slate-800">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: emailStatus === "idle" ? 0 : 1, y: emailStatus === "idle" ? -10 : 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="pointer-events-none fixed left-1/2 top-5 z-50 -translate-x-1/2"
-      >
-        <div
-          className={`rounded-full bg-white/95 px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur ${
-            emailStatus === "success"
-              ? "border border-rose-200 text-slate-700"
-              : "border border-amber-200 text-amber-700"
-          }`}
-        >
-          {emailStatus === "success" ? "Email copied to clipboard ✨" : "Could not copy automatically — copy it manually"}
-        </div>
-      </motion.div>
-
       <GradientBlob className="-left-24 top-[34rem] h-72 w-72 bg-teal-200/30" />
       <GradientBlob className="right-[-4rem] top-[58rem] h-80 w-80 bg-rose-200/38" />
       <GradientBlob className="left-[12%] top-[96rem] h-64 w-64 bg-rose-100/34" />
@@ -301,14 +234,15 @@ export default function AliciaPortfolio() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-slate-600">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
+              <a
+                href="mailto:aliciamedinasillero@gmail.com"
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-4 py-2.5 shadow-sm transition hover:border-teal-300 hover:text-teal-700"
               >
                 <Mail className="h-4 w-4" />
-                Copy email
-              </button>
+                Email
+              </a>
               <a
                 href="https://github.com/aliciaaaaa15"
                 target="_blank"
@@ -594,25 +528,6 @@ export default function AliciaPortfolio() {
                 <div className="grid gap-4">
                   {contactItems.map((item) => {
                     const Icon = item.icon;
-
-                    if ("action" in item) {
-                      return (
-                        <button
-                          key={item.label}
-                          type="button"
-                          onClick={item.action}
-                          className="group flex items-center gap-4 rounded-2xl border border-white/80 bg-white/80 px-5 py-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200"
-                        >
-                          <div className="rounded-xl bg-slate-900 p-2.5 text-white transition group-hover:bg-teal-600">
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{item.label}</p>
-                            <p className="mt-1 text-sm font-medium text-slate-800">{item.value}</p>
-                          </div>
-                        </button>
-                      );
-                    }
 
                     return (
                       <a
