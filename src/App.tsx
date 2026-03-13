@@ -149,7 +149,7 @@ export default function AliciaPortfolio() {
       icon: Mail,
       label: "Email",
       value: "aliciamedinasillero@gmail.com",
-      href: "mailto:aliciamedinasillero@gmail.com?subject=Contacto%20desde%20mi%20portfolio",
+      href: "mailto:aliciamedinasillero@gmail.com",
     },
     {
       icon: Linkedin,
